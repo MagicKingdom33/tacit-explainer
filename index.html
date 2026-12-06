@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tacit — Confidential Assets &amp; DeFi on Bitcoin, Bridged by Zero-Knowledge Reflection</title>
+<meta name="description" content="Tacit is a confidential asset layer for Bitcoin: hidden amounts in Taproot envelopes, an immutable SP1-verified pool on Ethereum, and a bridge of proofs — no signer, no federation, no custodian.">
+<meta property="og:title" content="Tacit — Confidential Assets &amp; DeFi on Bitcoin">
+<meta property="og:description" content="Hidden amounts on Bitcoin. Private sends, swaps, loans and farms on Ethereum. Bridged by zero-knowledge reflection — no signer, no federation, no custodian.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og-image.png">
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12151d; --panel2:#171b26; --ink:#e8eaf0; --muted:#9aa3b2;
+    --line:#262c3a; --orange:#f7931a; --purple:#a78bfa; --green:#34d399; --pink:#f472b6;
+    --blue:#60a5fa; --gold:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--blue)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px 64px}
+  header{padding:52px 0 8px;text-align:center}
+  .kicker{letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--muted)}
+  h1{font-size:44px;line-height:1.08;margin:14px 0 6px;letter-spacing:-.01em}
+  h1 .tac{color:var(--orange)}
+  .sub{font-size:19px;color:var(--muted);max-width:640px;margin:0 auto}
+  .badge{display:inline-block;margin-top:18px;padding:6px 14px;border:1px solid var(--line);
+    border-radius:999px;font-size:13px;color:var(--gold);background:rgba(251,191,36,.07)}
+  section{margin-top:44px}
+  h2{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+  h2 .n{color:var(--orange);margin-right:8px}
+  .lede{color:var(--muted);margin:0 0 18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  .core{font-size:19px;line-height:1.65}
+  .core b{color:var(--gold)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}h1{font-size:32px}}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .tile h3{margin:0 0 6px;font-size:17px}
+  .tile p{margin:0;color:var(--muted);font-size:14.5px}
+  .tile .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .o{color:var(--orange)} .p{color:var(--purple)} .g{color:var(--green)} .pk{color:var(--pink)}
+  .steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .steps li{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px 14px 52px;position:relative;font-size:15px}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:13px;
+    width:26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--gold)}
+  .steps b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  td:first-child{width:34%}
+  .hid{color:var(--green)} .pub{color:var(--gold)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+  .addr{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all;color:var(--muted)}
+  ul.tight{margin:0;padding-left:20px}
+  ul.tight li{margin:6px 0}
+  .warn{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.35)}
+  .src{font-size:14px}
+  .src li{margin:8px 0}
+  .src .what{color:var(--muted)}
+  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .diagram{width:100%;height:auto;display:block}
+  .fine{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Bitcoin &middot; Ethereum &middot; Zero-Knowledge</div>
+  <h1><span class="tac">Tacit</span> — confidential assets<br>and DeFi on Bitcoin</h1>
+  <p class="sub">Hidden amounts, private DeFi, and a bridge made of proofs — no signer, no federation, no custodian.</p>
+  <div class="badge">Built for POIDH bounty #592 &middot; every claim below is sourced</div>
+</header>
+
+<!-- 1. CORE IDEA -->
+<section>
+  <h2><span class="n">1</span>The core idea</h2>
+  <div class="card core">
+    Bitcoin secures value without a trusted party — yet every way to issue assets on it, hide their
+    amounts, or trade them has brought one back: a proof courier, a federation, a rollup operator,
+    or a custodian. <b>Tacit is a confidential asset layer for Bitcoin that needs none of them.</b>
+    Assets live on Bitcoin in Taproot envelopes with amounts hidden in Pedersen commitments, and any
+    indexer derives the same state from the chain alone. The same assets extend into an immutable
+    pool on Ethereum that accepts a private transaction only with an SP1 zero-knowledge proof, and
+    each chain proves its state to the other — so value and calls cross with no signer, multisig,
+    or custodian. In the pool, users send, swap, borrow, and earn with amounts hidden, and never
+    need ETH for gas. <span class="fine">(Whitepaper, Abstract)</span>
+  </div>
+</section>
+
+<!-- 2. ARCHITECTURE -->
+<section>
+  <h2><span class="n">2</span>Architecture — three layers, one note</h2>
+  <p class="lede">The same secp256k1 Pedersen commitment is the note on both chains, so value crosses unchanged. Reflection is the layer that reconciles two independently-derivable ledgers — not a custody bridge.</p>
+  <div class="card" style="padding:12px">
+  <svg class="diagram" viewBox="0 0 920 470" role="img" aria-label="Tacit architecture diagram: Bitcoin metaprotocol, zero-knowledge reflection, Ethereum confidential pool, and the Tacit chain rollup">
+    <defs>
+      <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f7931a"/></marker>
+      <marker id="arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+      <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a78bfa"/></marker>
+      <marker id="arK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f472b6"/></marker>
+    </defs>
+    <!-- Bitcoin box -->
+    <rect x="20" y="30" width="270" height="300" rx="14" fill="#171b26" stroke="#f7931a" stroke-opacity=".55"/>
+    <text x="40" y="62" fill="#f7931a" font-size="15" font-weight="700">BITCOIN L1</text>
+    <text x="40" y="82" fill="#9aa3b2" font-size="12.5">The metaprotocol</text>
+    <text x="40" y="112" fill="#e8eaf0" font-size="13.5">Taproot envelopes</text>
+    <text x="40" y="132" fill="#9aa3b2" font-size="12.5">commit / reveal ops in witness data;</text>
+    <text x="40" y="149" fill="#9aa3b2" font-size="12.5">nodes ignore it, indexers read it</text>
+    <text x="40" y="180" fill="#e8eaf0" font-size="13.5">Hidden amounts</text>
+    <text x="40" y="200" fill="#9aa3b2" font-size="12.5">Pedersen commitments C = v·H + r·G</text>
+    <text x="40" y="217" fill="#9aa3b2" font-size="12.5">Bulletproofs+ range proofs [0, 2⁶⁴)</text>
+    <text x="40" y="234" fill="#9aa3b2" font-size="12.5">Schnorr kernel: inputs = outputs</text>
+    <text x="40" y="265" fill="#e8eaf0" font-size="13.5">Issue · send · trade · AMM</text>
+    <text x="40" y="285" fill="#9aa3b2" font-size="12.5">atomic OTC, offline bids, cBTC locks</text>
+    <text x="40" y="305" fill="#9aa3b2" font-size="12.5">TAC: fixed 21M, born here</text>
+    <!-- Reflection box -->
+    <rect x="330" y="30" width="260" height="300" rx="14" fill="#12151d" stroke="#34d399" stroke-opacity=".55"/>
+    <text x="350" y="62" fill="#34d399" font-size="15" font-weight="700">ZERO-KNOWLEDGE</text>
+    <text x="350" y="82" fill="#9aa3b2" font-size="12.5">Reflection — the bridge</text>
+    <text x="350" y="112" fill="#e8eaf0" font-size="13.5">Bitcoin → Ethereum</text>
+    <text x="350" y="132" fill="#9aa3b2" font-size="12.5">full-PoW header relay + SP1 guest</text>
+    <text x="350" y="149" fill="#9aa3b2" font-size="12.5">re-verifies every envelope;</text>
+    <text x="350" y="166" fill="#9aa3b2" font-size="12.5">accepted 24 blocks deep</text>
+    <text x="350" y="196" fill="#e8eaf0" font-size="13.5">Ethereum → Bitcoin</text>
+    <text x="350" y="216" fill="#9aa3b2" font-size="12.5">sp1-helios light client proves</text>
+    <text x="350" y="233" fill="#9aa3b2" font-size="12.5">pool state; Bitcoin guest verifies</text>
+    <text x="350" y="250" fill="#9aa3b2" font-size="12.5">it recursively, re-mints notes</text>
+    <text x="350" y="282" fill="#e8eaf0" font-size="13.5">No signer. No multisig. No IOU.</text>
+    <text x="350" y="302" fill="#9aa3b2" font-size="12.5">Anyone may run the provers.</text>
+    <!-- Pool box -->
+    <rect x="630" y="30" width="270" height="300" rx="14" fill="#171b26" stroke="#a78bfa" stroke-opacity=".55"/>
+    <text x="650" y="62" fill="#a78bfa" font-size="15" font-weight="700">ETHEREUM L1</text>
+    <text x="650" y="82" fill="#9aa3b2" font-size="12.5">The confidential pool</text>
+    <text x="650" y="112" fill="#e8eaf0" font-size="13.5">One immutable contract</text>
+    <text x="650" y="132" fill="#9aa3b2" font-size="12.5">no owner, no pause, no upgrade;</text>
+    <text x="650" y="149" fill="#9aa3b2" font-size="12.5">Merkle trees of notes, locks, loans</text>
+    <text x="650" y="180" fill="#e8eaf0" font-size="13.5">Every change needs an SP1 proof</text>
+    <text x="650" y="200" fill="#9aa3b2" font-size="12.5">batches of up to 256 ops, one proof</text>
+    <text x="650" y="217" fill="#9aa3b2" font-size="12.5">nullifier hides which note was spent</text>
+    <text x="650" y="248" fill="#e8eaf0" font-size="13.5">Send · swap · borrow · farm</text>
+    <text x="650" y="268" fill="#9aa3b2" font-size="12.5">gasless via relayers; cBTC &amp; cUSD</text>
+    <text x="650" y="288" fill="#9aa3b2" font-size="12.5">live on mainnet since 2026-09-18</text>
+    <!-- arrows between boxes -->
+    <line x1="290" y1="110" x2="328" y2="110" stroke="#34d399" stroke-width="2" marker-end="url(#arG)"/>
+    <text x="292" y="100" fill="#34d399" font-size="11">SP1 proof</text>
+    <line x1="592" y1="140" x2="628" y2="140" stroke="#34d399" stroke-width="2" marker-end="url(#arG)"/>
+    <line x1="628" y1="260" x2="592" y2="260" stroke="#34d399" stroke-width="2" marker-end="url(#arG)"/>
+    <text x="594" y="250" fill="#34d399" font-size="11">proof</text>
+    <line x1="328" y1="290" x2="292" y2="290" stroke="#34d399" stroke-width="2" marker-end="url(#arG)"/>
+    <!-- Tacit chain box -->
+    <rect x="330" y="360" width="570" height="92" rx="14" fill="#171b26" stroke="#f472b6" stroke-opacity=".55"/>
+    <text x="350" y="392" fill="#f472b6" font-size="15" font-weight="700">THE TACIT CHAIN — a zk-rollup for private TAC payments</text>
+    <text x="350" y="416" fill="#e8eaf0" font-size="13">Payers prove their own payments on their own devices; one SP1 block program checks a whole block,</text>
+    <text x="350" y="436" fill="#9aa3b2" font-size="12.5">Ethereum's TacitBlocks verifies one proof per block. Leaders lock 1,000 TAC for a seat; a forced queue on</text>
+    <text x="350" y="452" fill="#9aa3b2" font-size="12.5" dy="0">Ethereum takes any spend no leader takes. Value hops from the chain into the pool.</text>
+    <line x1="700" y1="360" x2="700" y2="332" stroke="#f472b6" stroke-width="2" marker-end="url(#arK)"/>
+  </svg>
+  </div>
+  <p class="fine">Diagram: my simplification of the README's “How it is built” figure and Whitepaper §1/§5. Colors: Bitcoin orange · reflection green · pool purple · Tacit chain pink.</p>
+</section>
+
+<!-- 3. JOURNEY -->
+<section>
+  <h2><span class="n">3</span>One typical journey</h2>
+  <p class="lede">From the whitepaper (§1) — every step is proven; none waits on a signer.</p>
+  <ol class="steps">
+    <li><b>Burn a TAC note on Bitcoin</b> — paying only BTC. The pool mints the same hidden amount on Ethereum (bridge burn), or spend the note directly in the pool via the fast lane, no bridge step.</li>
+    <li><b>Swap privately for cBTC</b> — cBTC is backed by real BTC in a self-custody lock on Bitcoin, secured by a 1.5&times; wstETH escrow that anyone can slash if the lock is spent without a redeem.</li>
+    <li><b>Borrow cUSD against it</b> — a confidential loan: 150% collateral to mint, liquidation below 130%. The borrower stays hidden; the position's amounts are public so they can be priced.</li>
+    <li><b>Pay or withdraw anywhere</b> — never holding ETH. Later, cross cBTC back to Bitcoin, where it is again an ordinary Tacit note.</li>
+  </ol>
+</section>
+
+<!-- 4. PRIVATE VS PUBLIC -->
+<section>
+  <h2><span class="n">4</span>What is private — and what is not</h2>
+  <p class="lede">Tacit hides amounts by default. It does <b>not</b> hide the address graph. That boundary is stated in the whitepaper (§9) and the README — read it before assuming more.</p>
+  <div class="card" style="padding:6px 22px">
+  <table>
+    <tr><th></th><th>Hidden</th><th>Public</th></tr>
+    <tr>
+      <td><b>On Bitcoin</b></td>
+      <td class="hid">Amounts; stealth recipients; batch trade sizes</td>
+      <td class="pub">Bitcoin addresses, the transaction graph, asset IDs, burn amounts, AMM reserves</td>
+    </tr>
+    <tr>
+      <td><b>In the pool</b></td>
+      <td class="hid">Amounts; which owned note a spend consumes; stealth recipients. Prover-blind swaps (OP_SWAP_BLIND) hide trade sizes even from the SP1 prover.</td>
+      <td class="pub">Deposits and withdrawals (the entry/exit boundary), AMM reserves, loan amounts</td>
+    </tr>
+    <tr>
+      <td><b>Recovery</b></td>
+      <td class="hid" colspan="2" style="color:var(--ink)">Every balance and position rebuilds from <b>one key + public chain data</b>. No backup file, no server to ask.</td>
+    </tr>
+  </table>
+  </div>
+  <p class="fine">An owned note hides among every owned note of its asset — so privacy grows as the pool is used. Proving locally keeps the witness on one device.</p>
+</section>
+
+<!-- 5. TAC -->
+<section>
+  <h2><span class="n">5</span>TAC — the native asset</h2>
+  <div class="grid">
+    <div class="tile">
+      <div class="tag">Born on Bitcoin</div>
+      <h3>Fixed supply: 21,000,000</h3>
+      <p>Issued once via <span class="mono">T_CETCH</span> with a <b>zero mint authority</b> — supply is fixed and untouched since. Genesis at Bitcoin height <b>948,242</b> (2026-05-07). The supply commitment opens to exactly 21M and is pinned on IPFS so anyone can re-derive it from the chain alone.</p>
+    </div>
+    <div class="tile">
+      <div class="tag">On Ethereum</div>
+      <h3>Bridged as an ERC-20</h3>
+      <p>TAC crosses to Ethereum as an ERC-20 minted only by the pool from TAC proven to have left Bitcoin. Holding TAC boosts points and lowers the dapp's private exit fee; TAC governs (private or open votes), and a tenth of relay fee income funds a buyback for the protocol reserve.</p>
+      <p class="addr" style="margin-top:10px">TAC ERC-20: 0xA1313eb9f3A445606D9583bcAc3ebeB56a858279<br>
+      Asset id: 0xf0bbe868af10c6c67652a99709bf32048d1aa7194efe3e9a1ef1bde43f94762b</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. PRIVATE DEFI -->
+<section>
+  <h2><span class="n">6</span>Private DeFi in the pool</h2>
+  <div class="grid">
+    <div class="tile"><h3 class="p">Private sends &amp; stealth payments</h3><p>Wrap ETH or any ERC-20 into notes, transfer privately, unwrap to any address. A payer can lock a note to a one-time key only the recipient can derive — claim it, or the payer takes it back after a deadline.</p></div>
+    <div class="tile"><h3 class="p">Confidential swaps</h3><p>Constant-product pools with public reserves; hidden notes route through up to four pools, or clear in uniform-price batches where nobody can be sandwiched. Public and private liquidity share one curve. OTC trades and buyer-offline bids run here too.</p></div>
+    <div class="tile"><h3 class="p">Borrowing — cUSD</h3><p>Lock cBTC, mint cUSD: 150% collateral to mint, liquidation below 130%. Policy lives in a governed CollateralEngine with on-chain caps and a delay before borrower-adverse changes apply.</p></div>
+    <div class="tile"><h3 class="p">Farming &amp; cBTC</h3><p>LP shares bond into a receipt note that earns rewards (paid in wTAC, a 1:1 TAC wrapper); a running reward program can never be cut short or have its total rate lowered. cBTC brings real BTC into the pool from self-custody locks.</p></div>
+    <div class="tile"><h3 class="p">Gasless by design</h3><p>Any op may be relayed; the relayer's fee is bound inside the proof, so it cannot redirect a payout, raise the fee, or act after the user's deadline. Once value is in the pool, a user never needs ETH. A Bitcoin-only user needs none at all — minting cBTC is the one exception, because its escrow is posted on Ethereum.</p></div>
+    <div class="tile"><h3 class="p">Cross-chain calls</h3><p>Reflection carries value-free calls too: a Bitcoin key can sign a call that runs an Ethereum contract, vault, or governance module with no Ethereum key — and an Ethereum DAO, timelock, or oracle can direct Bitcoin-side applications back.</p></div>
+  </div>
+</section>
+
+<!-- 7. LIMITS -->
+<section>
+  <h2><span class="n">7</span>Limitations &amp; trade-offs — stated honestly</h2>
+  <div class="card warn">
+    <ul class="tight">
+      <li><b>cBTC custody is economic, not cryptographic, until covenants.</b> A locker could spend the lock; the 1.5&times; escrow makes it a loss, and anyone can slash it — but Bitcoin cannot yet restrict where an output may be spent. Covenant-locked cBTC (CTV / OP_CAT / OP_VAULT) is the V2 fix.</li>
+      <li><b>Reflection halts, rather than rewrites, on a Bitcoin reorg deeper than 24 blocks.</b> Safety over liveness; exits on Ethereum still work with your own proof.</li>
+      <li><b>Bitcoin transfers carry a large witness.</b> Bitcoin suits settlement; the pool is for frequent use. (Independent coverage also notes Tacit fees running ~10&times; a Runes transfer on Bitcoin.)</li>
+      <li><b>You trust:</b> Bitcoin and Ethereum consensus; SP1 and Groth16 soundness; the sp1-helios sync committee; one honest contributor to the swap-circuit ceremony; price feeds (BTC/USD for cUSD, BTC per wstETH for the cBTC escrow); the ops multisig, within on-chain bounds; and, for walk-away bids on Bitcoin only, a watchtower holding a capped, dedicated key.</li>
+      <li><b>You don't trust:</b> relayers, the hosted API, gateways, or explorers. But liveness depends on someone proving — if nobody does, reflected state pauses rather than going wrong.</li>
+      <li><b>The core is immutable — by design.</b> The pool, its guests, and their verifying keys cannot be upgraded, so nobody can change the rules under a note that already exists. Improvements arrive as successor pools users opt into; a retired pool keeps every exit open.</li>
+      <li><b>Young and unaudited at the edges.</b> The repo ships a security review (<span class="mono">audit/AUDIT-2026-09-16-fable51-v1-final-prelock.md</span>) and an audit index — check <span class="mono">audit/AUDITS.md</span> for the current review history before trusting it with size. Amounts are hidden, but the address graph is not: chain analysis of who pays whom still applies.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8. VERIFIED FACTS -->
+<section>
+  <h2><span class="n">8</span>Verified on-chain</h2>
+  <div class="card">
+    <ul class="tight">
+      <li><b>Live on Ethereum mainnet since 2026-09-18</b> (deploy block 25998736). The first Bitcoin-native AMM pool (tETH/TAC) is live in the indexer since 2026-09-25. The Tacit chain is live on mainnet.</li>
+      <li><b>A full round trip has settled on mainnet</b> — ETH → BTC → ETH, each leg a real transaction, the same note proven twice (see DEPLOYMENTS.md for the transaction hashes).</li>
+      <li><b>ConfidentialPool (Ethereum):</b> <span class="addr">0x000000000Ed1eabD231Be41d93b719056F7febFC</span></li>
+      <li><b>BitcoinLightRelay:</b> <span class="addr">0x20A6ddc2C6E620c6248B5A34E85996516FDd19D0</span> &nbsp;·&nbsp; <b>CollateralEngine:</b> <span class="addr">0x000000003f608BDdF0ca45934003ffb9DbDF70DB</span></li>
+      <li><b>Private ETH pool</b> (Ethereum, Base, Robinhood Chain): <span class="addr">0x000000c2A20657CE25f2Ba99737933D031AFBEE9</span> — same address on all three chains.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 9. SOURCES -->
+<section>
+  <h2><span class="n">9</span>Primary sources</h2>
+  <div class="card src">
+    <ul>
+      <li><a href="https://tacit.finance">tacit.finance</a> <span class="what">— the live app and whitepaper home</span></li>
+      <li><a href="https://tacit.finance/tacit-v1.pdf">Whitepaper (PDF, v1 2026, z0r0z)</a> <span class="what">— design and rationale; §§1–12 quoted throughout this page</span></li>
+      <li><a href="https://github.com/z0r0z/tacit">github.com/z0r0z/tacit</a> <span class="what">— public repo (MIT, created 2026-05-05; 7,839 commits at time of writing)</span></li>
+      <li><a href="https://github.com/z0r0z/tacit/blob/main/SPEC.md">SPEC.md</a> <span class="what">— the normative protocol specification (3,350 lines)</span></li>
+      <li><a href="https://github.com/z0r0z/tacit/blob/main/docs/DEPLOYMENTS.md">docs/DEPLOYMENTS.md</a> <span class="what">— mainnet addresses, TAC genesis, and the settled round-trip transactions</span></li>
+      <li><a href="https://tacit.finance/docs/chain">tacit.finance/docs/chain</a> <span class="what">— the Tacit chain; spec in the repo at docs/TACIT-BLOCKS.md</span></li>
+      <li><a href="https://tacit.finance/secret-sats">Secret Sats</a> <span class="what">— companion paper: a shielded pool that lives on Bitcoin alone (live on mainnet, flagged experimental)</span></li>
+      <li><a href="https://tacit.finance/verify.html">tacit.finance/verify.html</a> <span class="what">— re-derive TAC's 21M supply in your browser, no server trusted</span></li>
+      <li><a href="https://research.dnzn.dev/projects/tacit/overview/">DNZN research — Tacit overview</a> <span class="what">— independent review of SPEC.md and the reference client (secondary source)</span></li>
+      <li><a href="https://www.bankless.com/read/tacit-a-new-take-on-confidential-bitcoin-defi">Bankless — “Tacit: A New Take on Confidential Bitcoin DeFi”</a> <span class="what">— independent explainer (secondary source)</span></li>
+      <li><a href="https://poidh.xyz/base/bounty/1578">POIDH bounty #592</a> <span class="what">— this page was built for this bounty on Base</span></li>
+    </ul>
+    <p class="fine">Attribution: claims on this page are drawn from the whitepaper and the repository README/DEPLOYMENTS.md, cited by section. Where the whitepaper and README differ (e.g. the ops multisig is described as 2-of-4 in the whitepaper and 2-of-5 for the governed periphery in the README), this page states the role, not the threshold. Nothing here is financial advice.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Built 2026-12-06 for <a href="https://poidh.xyz/base/bounty/1578">POIDH bounty #592</a> (Base). Bounty terms verified on-chain (PoidhV3, Base): #592, 0.0033 ETH escrow, active. Single self-contained file — no external dependencies, no tracking. Tacit is an experimental protocol; verify everything at the sources above before using it with real funds.</p>
+</footer>
+
+</div>
+</body>
+</html>
